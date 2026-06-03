@@ -1,6 +1,6 @@
 # 🚀 AI Workflow Templates — Installer
 
-Instalador CLI interativo que configura **workflows** e **templates** de desenvolvimento orientado por IA para as IDEs **Windsurf**, **Cursor** e **Antigravity**.
+Instalador CLI interativo que configura **workflows** e **templates** de desenvolvimento orientado por IA para as IDEs **Windsurf**, **Cursor**, **Antigravity**, **Claude Code** e **Codex (OpenAI)**.
 
 Os workflows implementam um fluxo completo de **Software Design Document (SDD)**: desde a criação do PRD, passando pela especificação técnica, até a geração e execução de tarefas — tudo via comandos `/slash` dentro da IDE.
 
@@ -9,7 +9,7 @@ Os workflows implementam um fluxo completo de **Software Design Document (SDD)**
 ## 📋 Pré-requisitos
 
 - **Node.js** v14 ou superior
-- **Windsurf**, **Cursor**, **Antigravity** e/ou **Claude Code** instalados
+- **Windsurf**, **Cursor**, **Antigravity**, **Claude Code** e/ou **Codex (OpenAI)** instalados
 
 ---
 
@@ -34,7 +34,7 @@ O instalador irá:
    - 📦 **Workflows + Templates + MCPs** — instalação completa
    - 📄 **Apenas Workflows + Templates** — sem configurar MCPs
    - 🔌 **Apenas MCPs** — atualizar/adicionar servidores MCP sem tocar nos workflows
-3. **Perguntar** para qual IDE deseja instalar (Windsurf, Cursor, Antigravity, Claude Code ou todos)
+3. **Perguntar** para qual IDE deseja instalar (Windsurf, Cursor, Antigravity, Claude Code, Codex ou todos)
 4. **Mostrar** os caminhos de destino e pedir confirmação (se instalar workflows/templates)
 5. **Instalar workflows e templates** (se selecionado):
    - Copiar os templates para a pasta de templates global
@@ -81,7 +81,15 @@ O instalador irá:
 | macOS   | `~/.claude/commands/`                  | `~/.claude/TEMPLATES_WORKFLOWS/`                |
 | Linux   | `~/.claude/commands/`                  | `~/.claude/TEMPLATES_WORKFLOWS/`                |
 
-> **Nota:** No Windsurf e no Antigravity, os workflows globais ficam em `global_workflows`. No Cursor, os comandos globais ficam em `~/.cursor/commands/`.
+### Codex (OpenAI)
+
+| SO      | Skills (Global)                        | Templates                                       |
+| ------- | -------------------------------------- | ----------------------------------------------- |
+| Windows | `C:\Users\<User>\.codex\skills\`       | `C:\Users\<User>\.codex\TEMPLATES_WORKFLOWS\`   |
+| macOS   | `~/.codex/skills/`                     | `~/.codex/TEMPLATES_WORKFLOWS/`                 |
+| Linux   | `~/.codex/skills/`                     | `~/.codex/TEMPLATES_WORKFLOWS/`                 |
+
+> **Nota:** No Windsurf e no Antigravity, os workflows globais ficam em `global_workflows`. No Cursor e Claude Code, os comandos globais ficam em `commands/`. No Codex, os workflows são instalados como skills em `~/.codex/skills/`.
 
 ---
 
@@ -382,6 +390,7 @@ Se você já possui a chave, basta colá-la quando solicitado pelo instalador.
 | **Cursor** | `mcp.json` | `C:\Users\<User>\.cursor\mcp.json` | `~/.cursor/mcp.json` |
 | **Antigravity** | `mcp_config.json` | `C:\Users\<User>\.gemini\antigravity\mcp_config.json` | `~/.gemini/antigravity/mcp_config.json` |
 | **Claude Code** | `settings.json` | `C:\Users\<User>\.claude\settings.json` | `~/.claude/settings.json` |
+| **Codex** | `config.toml` | `C:\Users\<User>\.codex\config.toml` | `~/.codex/config.toml` |
 
 ### Formato do arquivo gerado
 
@@ -434,12 +443,28 @@ Se o arquivo de configuração MCP já existir com outros servidores, o instalad
 
 > **Nota:** O instalador faz merge no `settings.json` do Claude Code preservando todas as outras configurações existentes no arquivo (tema, permissões, etc.).
 
+### Codex — Formato gerado
+
+Os MCPs são **adicionados** ao `~/.codex/config.toml` em formato TOML:
+
+```toml
+[mcp_servers.context7]
+type = "http"
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.mcp-playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+```
+
+> **Nota:** O instalador faz append no `config.toml` do Codex preservando todo o conteúdo existente. Entradas já presentes não são duplicadas.
+
 ---
 
 ## ❓ FAQ
 
 **Posso instalar para múltiplas IDEs?**
-Sim. Selecione a opção "Todos" durante a instalação. Os templates e workflows serão instalados nos caminhos de todas as IDEs (Windsurf, Cursor, Antigravity e Claude Code).
+Sim. Selecione a opção "Todos" durante a instalação. Os templates e workflows serão instalados nos caminhos de todas as IDEs (Windsurf, Cursor, Antigravity, Claude Code e Codex).
 
 **Posso executar o instalador mais de uma vez?**
 Sim. Os workflows e templates serão sobrescritos com a versão mais recente. Servidores MCP já configurados **não são sobrescritos** — apenas novos são adicionados.

@@ -38,6 +38,10 @@ function detectOS() {
  * Claude Code:
  *   workflows → ~/.claude/commands
  *   templates → ~/.claude/TEMPLATES_WORKFLOWS
+ *
+ * Codex:
+ *   workflows → ~/.codex/skills
+ *   templates → ~/.codex/TEMPLATES_WORKFLOWS
  */
 function getIDEPaths(ide) {
   const home = os.homedir();
@@ -60,6 +64,13 @@ function getIDEPaths(ide) {
     return {
       workflows: path.join(home, '.claude', 'commands'),
       templates: path.join(home, '.claude', 'TEMPLATES_WORKFLOWS'),
+    };
+  }
+
+  if (ide === 'codex') {
+    return {
+      workflows: path.join(home, '.codex', 'skills'),
+      templates: path.join(home, '.codex', 'TEMPLATES_WORKFLOWS'),
     };
   }
 
@@ -146,6 +157,12 @@ const IDE_RULES_CONFIG = {
     rulesDir: '.claude',
     fileExt: '.md',
     name: 'Claude Code',
+    ruleFrontmatter: (_description) => '',
+  },
+  codex: {
+    rulesDir: 'AGENTS.md',
+    fileExt: '.md',
+    name: 'Codex',
     ruleFrontmatter: (_description) => '',
   },
 };

@@ -13,6 +13,7 @@ const path = require('path');
  *   Cursor       → ~/.cursor/mcp.json
  *   Antigravity  → ~/.gemini/antigravity/mcp_config.json
  *   Claude Code  → ~/.claude/settings.json
+ *   Codex        → ~/.codex/config.toml
  */
 function getMcpConfigPath(ide, home) {
   if (ide === 'windsurf') {
@@ -23,6 +24,9 @@ function getMcpConfigPath(ide, home) {
   }
   if (ide === 'claudecode') {
     return path.join(home, '.claude', 'settings.json');
+  }
+  if (ide === 'codex') {
+    return path.join(home, '.codex', 'config.toml');
   }
   return path.join(home, '.cursor', 'mcp.json');
 }
@@ -43,6 +47,66 @@ function readMcpConfig(filePath) {
     // corrupt / unreadable — start fresh
   }
   return { mcpServers: {} };
+}
+
+/**
+ * Reads existing ~/.codex/config.toml and returns the parsed mcp_servers section.
+ * Returns a skeleton `{ mcp_servers: {} }` when the file doesn't exist or has no section.
+ */
+function readCodexToml(filePath) {
+  const result = { mcp_servers: {} };
+  try {
+    if (!fs.existsSync(filePath)) return result;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    // Extract existing [mcp_servers.*] table keys so we don't duplicate them
+    const headerRe = /^\[mcp_servers\.([^\]]+)\]/gm;
+    let m;
+    while ((m = headerRe.exec(raw)) !== null) {
+      result.mcp_servers[m[1]] = true;
+    }
+  } catch {
+    // unreadable — start fresh
+  }
+  return result;
+}
+
+/**
+ * Appends MCP server definitions to ~/.codex/config.toml in TOML format.
+ * Each server becomes a [mcp_servers.<name>] table.
+ * Existing entries are skipped (not overwritten).
+ *
+ * @param {string} filePath  Absolute path to config.toml.
+ * @param {Object} servers   Map of serverName → config object to merge.
+ * @returns {{ added: string[], skipped: string[] }}
+ */
+function mergeCodexToml(filePath, servers) {
+  const existing = readCodexToml(filePath);
+  const added = [];
+  const skipped = [];
+
+  let toAppend = '';
+  for (const [name, serverConfig] of Object.entries(servers)) {
+    if (existing.mcp_servers[name]) {
+      skipped.push(name);
+      continue;
+    }
+    toAppend += `\n[mcp_servers.${name}]\n`;
+    for (const [k, v] of Object.entries(serverConfig)) {
+      if (Array.isArray(v)) {
+        toAppend += `${k} = [${v.map((i) => JSON.stringify(i)).join(', ')}]\n`;
+      } else {
+        toAppend += `${k} = ${JSON.stringify(v)}\n`;
+      }
+    }
+    added.push(name);
+  }
+
+  if (toAppend) {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.appendFileSync(filePath, toAppend, 'utf-8');
+  }
+
+  return { added, skipped };
 }
 
 /**
@@ -78,4 +142,5 @@ module.exports = {
   getMcpConfigPath,
   readMcpConfig,
   mergeMcpConfig,
+  mergeCodexToml,
 };

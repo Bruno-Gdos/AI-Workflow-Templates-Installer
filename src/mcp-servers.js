@@ -26,12 +26,20 @@ const MCP_SERVERS = {
       type: 'http',
       url: 'https://mcp.context7.com/mcp',
     },
+    configCodex: {
+      type: 'http',
+      url: 'https://mcp.context7.com/mcp',
+    },
   },
   'mcp-playwright': {
     label: '🎭  Playwright — Automação de browser e testes E2E',
     description: 'Permite controlar navegadores para testes, screenshots e automação web',
     requiresApiKey: false,
     config: {
+      command: 'npx',
+      args: ['-y', '@playwright/mcp@latest'],
+    },
+    configCodex: {
       command: 'npx',
       args: ['-y', '@playwright/mcp@latest'],
     },

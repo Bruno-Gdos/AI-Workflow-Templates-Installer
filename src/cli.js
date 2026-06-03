@@ -6,7 +6,7 @@ const chalk = require('chalk');
 const { detectOS, getIDEPaths, WORKFLOW_META, IDE_RULES_CONFIG } = require('./config');
 const { installTemplates, installWorkflows } = require('./installer');
 const { MCP_SERVERS } = require('./mcp-servers');
-const { getMcpConfigPath, mergeMcpConfig } = require('./mcp-installer');
+const { getMcpConfigPath, mergeMcpConfig, mergeCodexToml } = require('./mcp-installer');
 
 // ============================================================
 // Display helpers
@@ -93,12 +93,13 @@ async function run() {
         { name: '🖱️   Cursor', value: 'cursor' },
         { name: '�  Antigravity', value: 'antigravity' },
         { name: '🤖  Claude Code', value: 'claudecode' },
-        { name: '📦  Todos (Windsurf + Cursor + Antigravity + Claude Code)', value: 'all-ides' },
+        { name: '�  Codex (OpenAI)', value: 'codex' },
+        { name: '�📦  Todos (Windsurf + Cursor + Antigravity + Claude Code + Codex)', value: 'all-ides' },
       ],
     },
   ]);
 
-  const ides = ide === 'all-ides' ? ['windsurf', 'cursor', 'antigravity', 'claudecode'] : [ide];
+  const ides = ide === 'all-ides' ? ['windsurf', 'cursor', 'antigravity', 'claudecode', 'codex'] : [ide];
 
   // 3. Show paths and confirm
   if (installWorkflowsAndTemplates) {
@@ -286,6 +287,8 @@ async function promptMcpSetup(ides, skipConfirmation = false) {
         baseConfig = { ...srv.configCursor };
       } else if (currentIde === 'claudecode' && srv.configClaudeCode) {
         baseConfig = { ...srv.configClaudeCode };
+      } else if (currentIde === 'codex' && srv.configCodex) {
+        baseConfig = { ...srv.configCodex };
       } else {
         baseConfig = { ...srv.config };
       }
@@ -298,7 +301,9 @@ async function promptMcpSetup(ides, skipConfirmation = false) {
       serversToInstall[name] = baseConfig;
     }
 
-    const { added, skipped } = mergeMcpConfig(configPath, serversToInstall);
+    const { added, skipped } = currentIde === 'codex'
+      ? mergeCodexToml(configPath, serversToInstall)
+      : mergeMcpConfig(configPath, serversToInstall);
 
     console.log(chalk.cyan.bold(`\n  🔌  MCP Config → ${label}\n`));
     console.log(chalk.gray(`    Arquivo: ${configPath}`));
